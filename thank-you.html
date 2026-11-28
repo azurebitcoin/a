@@ -23,32 +23,21 @@
 <!-- Event snippet for Донат conversion page (enhanced conversions) -->
 <script>
   var donationParams = new URLSearchParams(window.location.search);
-  var donationTxn = '';
-  ['orderReference', 'order_id', 'transaction_id', 'transactionId', 'productCount'].some(function (key) {
-    var value = donationParams.get(key);
-    if (value && value.trim()) {
-      donationTxn = value.trim();
-      return true;
-    }
-    return false;
-  });
-
-  if (donationTxn) {
-    try {
-      window.sessionStorage.setItem('af_donation_txn', donationTxn);
-    } catch (e) {}
+  // Real WayForPay return only: orderReference + transactionStatus=Approved.
+  // A plain open of this page never fires the conversion.
+  function donationParam(keys) {
+    var found = '';
+    keys.some(function (key) {
+      var value = donationParams.get(key);
+      if (value && value.trim()) { found = value.trim(); return true; }
+      return false;
+    });
+    return found;
   }
-  if (!donationTxn) {
-    try {
-      donationTxn = window.sessionStorage.getItem('af_donation_txn') || '';
-    } catch (e) {}
-  }
-  if (!donationTxn) {
-    donationTxn = 'af_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    try {
-      window.sessionStorage.setItem('af_donation_txn', donationTxn);
-    } catch (e) {}
-  }
+  var donationTxn = donationParam(['orderReference']);
+  var donationStatus = donationParam(['transactionStatus']);
+  var donationValid = !!donationTxn && donationTxn.length <= 128 && /^approved$/i.test(donationStatus);
+  window.andriukDonationReturn = donationValid;
 
   var donationEmail = '';
   ['email', 'clientEmail', 'client_email', 'Email', 'customerEmail'].some(function (key) {
@@ -75,12 +64,32 @@
     gtag('set', 'user_data', { 'email': donationEmail });
   }
 
-  gtag('event', 'conversion', {
-      'send_to': 'AW-18467119985/lF7tCIShz4EdEPHG5-VE',
-      'value': 1.0,
-      'currency': 'USD',
-      'transaction_id': donationTxn
-  });
+  function donationAlreadySent(id) {
+    var key = 'af_conv_sent_' + id;
+    try { if (window.localStorage.getItem(key)) return true; } catch (e) {}
+    try { if (window.sessionStorage.getItem(key)) return true; } catch (e) {}
+    return false;
+  }
+  function donationMarkSent(id) {
+    var key = 'af_conv_sent_' + id;
+    try { window.localStorage.setItem(key, String(Date.now())); } catch (e) {}
+    try { window.sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+  }
+  if (donationValid && !donationAlreadySent(donationTxn)) {
+    donationMarkSent(donationTxn);
+    var donationAmount = parseFloat(donationParams.get('amount'));
+    var donationCurrency = (donationParams.get('currency') || '').toUpperCase();
+    if (!(donationAmount > 0) || ['UAH', 'USD', 'EUR'].indexOf(donationCurrency) < 0) {
+      donationAmount = 1.0;
+      donationCurrency = 'USD';
+    }
+    gtag('event', 'conversion', {
+        'send_to': 'AW-18467119985/lF7tCIShz4EdEPHG5-VE',
+        'value': donationAmount,
+        'currency': donationCurrency,
+        'transaction_id': donationTxn
+    });
+  }
 </script>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon.png">
@@ -89,7 +98,7 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/site.css?v=20261009en">
-    <script defer src="js/site.js?v=20261009en"></script>
+    <script defer src="/js/site.js?v=20261128en"></script>
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thank you for your donation — Andriuk Foundation | МБФ Олександра Андріюка</title>

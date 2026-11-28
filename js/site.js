@@ -214,7 +214,8 @@ function isEnglishPage() {
   function sendPageConversions() {
     if (!analyticsAllowed()) return;
     var conversion = document.body && document.body.getAttribute("data-conversion");
-    if (conversion === "donation_complete") {
+    // Only after a verified WayForPay return (set by the thank-you page snippet), never on a plain open.
+    if (conversion === "donation_complete" && window.andriukDonationReturn === true) {
       fireOnce("andriuk_donation_complete_sent", "donation_complete", {
         payment_provider: "WayForPay"
       });
