@@ -447,5 +447,18 @@
     <xhtml:link rel="alternate" hreflang="uk" href="https://andriukfoundation.com/nasha-dopomoga.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://andriukfoundation.com/en/nasha-dopomoga.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://andriukfoundation.com/nasha-dopomoga.html"/>
+  </url>  <url>
+    <loc>https://andriukfoundation.com/zvity-facebook.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriukfoundation.com/zvity-facebook.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andriukfoundation.com/en/zvity-facebook.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriukfoundation.com/zvity-facebook.html"/>
+  </url>
+  <url>
+    <loc>https://andriukfoundation.com/en/zvity-facebook.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="uk" href="https://andriukfoundation.com/zvity-facebook.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://andriukfoundation.com/en/zvity-facebook.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://andriukfoundation.com/zvity-facebook.html"/>
   </url>
 </urlset>
